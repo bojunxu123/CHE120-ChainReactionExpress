@@ -1,2 +1,95 @@
-#present menus, lineup controls, score breakdowns, draft choices, the shop, and run summaries
-#subhu
+"""Window drawing and mouse controls for Chain Reaction Express."""
+
+import pygame
+
+from .cards import base_points, bonus_points
+
+BACKGROUND = "#101E23"
+PANEL = "#20343B"
+PAPER = "#F3EEDC"
+INK = "#182D32"
+MINT = "#91E6C2"
+GOLD = "#FFBB76"
+MUTED = "#ACC0BE"
+
+
+def label(surface, font, words, color, x, y):
+    surface.blit(font.render(str(words), True, color), (x, y))
+
+
+def draw_card(window, fonts, rect, card, slot, selected, detail):
+    small, body, heading = fonts
+    accent = GOLD if card["tag"] == "Spark" else MINT
+    pygame.draw.rect(window, PAPER, rect, border_radius=12)
+    x, y = rect.x + 16, rect.y + 12
+    pygame.draw.circle(window, accent, (x + 10, y + 11), 11)
+    label(window, small, str(slot), INK, x + 5, y + 1)
+    label(window, small, card["tag"].upper(), INK, x + 32, y)
+    label(window, small, "*" * card["stars"], INK, rect.right - 48, y)
+    label(window, heading, card["name"], INK, x, y + 24)
+    label(window, body, f"+{base_points(card)} score", INK, x, y + 60)
+    if card["follows"]:
+        rule = f"+{bonus_points(card)} after {card['follows']}"
+        label(window, small, rule, INK, x, y + 88)
+    if detail:
+        label(window, small, detail, INK, x, y + 114)
+    if selected:
+        pygame.draw.rect(window, GOLD, rect.inflate(6, 6), 3, border_radius=14)
+
+
+def choose(window, fonts, title, subtitle, buttons, cards=(), selected=-1,
+           details=(), lines=(), message="", clickable_cards=True):
+    """Show a screen until a button or card is clicked. Return its name or index."""
+    small, body, heading = fonts
+    page = max(0, selected) // 6
+    while True:
+        window.fill(BACKGROUND)
+        label(window, small, "CHAIN REACTION EXPRESS", MINT, 32, 18)
+        label(window, heading, title, PAPER, 32, 48)
+        label(window, body, subtitle, MUTED, 32, 91)
+        targets = []
+        for index in range(page * 6, min(page * 6 + 6, len(cards))):
+            position = index % 6
+            rect = pygame.Rect(32 + (position % 3) * 300, 146 + (position // 3) * 164, 282, 150)
+            detail = details[index] if details else ""
+            draw_card(window, fonts, rect, cards[index], index + 1, index == selected, detail)
+            if clickable_cards:
+                targets.append((rect, index))
+        for index, line in enumerate(lines):
+            label(window, body, line, PAPER, 32, 150 + index * 33)
+
+        # Keep page controls separate from the actions for the current screen.
+        if len(cards) > 6:
+            label(window, small, f"Page {page + 1} of {(len(cards) + 5) // 6}", MUTED, 696, 482)
+            for word, x in [("Prev", 795), ("Next", 858)]:
+                rect = pygame.Rect(x, 475, 58, 34)
+                pygame.draw.rect(window, PANEL, rect, border_radius=6)
+                label(window, small, word, PAPER, x + 9, 482)
+                targets.append((rect, word))
+
+        label(window, small, message, MINT, 32, 485)
+        x = 32
+        for word in buttons:
+            width = body.size(word)[0] + 32
+            rect = pygame.Rect(x, 534, width, 46)
+            color = MINT if word == buttons[0] else PANEL
+            foreground = INK if word == buttons[0] else PAPER
+            pygame.draw.rect(window, color, rect, border_radius=8)
+            label(window, body, word, foreground, x + 16, 545)
+            targets.append((rect, word))
+            x += width + 12
+
+        pygame.display.flip()
+        event = pygame.event.wait()
+        if event.type == pygame.QUIT:
+            raise SystemExit
+        if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+            for rect, choice in targets:
+                if rect.collidepoint(event.pos):
+                    if choice == "Prev":
+                        page = max(0, page - 1)
+                    elif choice == "Next":
+                        page = min((len(cards) - 1) // 6, page + 1)
+                    else:
+                        return choice
+                    break
