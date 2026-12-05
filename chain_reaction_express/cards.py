@@ -1,8 +1,20 @@
-"""The cards and scoring rules used by Chain Reaction Express."""
+#card definitions and scoring rules for Chain Reaction Express
+#bo
 
 
 def make_card(name, tag, base, follows="", bonus=0):
-    """Create a one-star card. 'follows' is the tag that triggers its bonus."""
+    """Create a one-star card. 'follows' is the tag that triggers its bonus.
+
+    Args:
+        name: the name of the card
+        tag: the tag of the card
+        base: the base points of the card
+        follows: the tag that triggers the bonus
+        bonus: the bonus points of the card
+
+    Returns:
+        dict: a dictionary representing the card
+    """
     return {
         "name": name,
         "tag": tag,

@@ -1,4 +1,5 @@
-"""Run the Pygame version with python main.py."""
+#core game logic for Chain Reaction Express
+#bo
 
 import random
 
@@ -11,175 +12,230 @@ from .shop import visit_shop
 from .run_state import create_run, update_score, clear_round
 from .run_state import update_shop, next_round, get_summary
 
-FINAL_ROUND = 6
-BUY_PRICE = 2
+FINAL_ROUND = 6 #max number of rounds in the game
+BUY_PRICE = 2 #cost of buying a card from the shop
 
 
 def resolve(lineup):
-    """Score the lineup from left to right for both preview and final results."""
-    score = 0
-    steps = []
-    previous = None
-    for card in lineup:
-        points = base_points(card)
-        link = ""
-        if previous is not None and previous["tag"] == card["follows"]:
-            points += bonus_points(card)
-            link = f"{previous['name']} -> {card['name']}"
-        steps.append((card["name"], points, link))
-        score += points
-        previous = card
-    return score, steps
+    """Resolve the score for a given lineup of cards.
+
+    Args:
+        lineup (list): list of card information regarding the player's current lineup
+
+    Returns:
+        tuple: the total calculated score and a list of scoring steps for each card
+    """
+    score = 0 #score starts at 0 and accumulates as each card is evaluated
+    steps = [] #list to keep track of scoring steps for each card
+    previous = None #tracker for the previous card in the lineup, for synergies and such
+    for card in lineup: #for each card in the lineup,
+        points = base_points(card) #first start off with the card's base points. these are guaranteed
+        link = "" #initialize the link for synergy tracking
+        if previous is not None and previous["tag"] == card["follows"]: #if the card being evaluated comes after another card, apply the synergy bonus if applicable
+            points += bonus_points(card) #add the bonus points for the synergy
+            link = f"{previous['name']} -> {card['name']}" #record the synergy as a string for documentation purposes
+        steps.append((card["name"], points, link)) #add the card's name, number of total evaluated points, and the synergy activated (if any) as a list
+        score += points #the total score is the sum of all evaluated points
+        previous = card #update the previous card tracker for the next iteration
+    return score, steps #return the total score and the detailed scoring steps for each card
 
 
 def score_details(steps):
-    details = []
-    for name, points, link in steps:
-        text = f"Scores {points}"
-        if link:
-            text += "  /  synergy active"
-        details.append(text)
-    return details
+    """takes in the scoring steps and returns a breakdown of the score for each card
+
+    Args:
+        steps (list): list of tuples containing card name, points, and synergy link
+
+    Returns:
+        list: list of strings describing the score breakdown for each card
+    """
+    details = [] #initialize the list to store detailed score breakdown for each card
+    for name, points, link in steps: #for each entry in the scoring steps, create a detailed breakdown
+        text = f"Scores {points}" #label the score for this card
+        if link: #if link exists (synergy exists)
+            text += "  /  synergy active" #display the synergy status for this card
+        details.append(text) #add all the detailed information for this card to the list
+    return details #return the list containing detailed score breakdown for each card
 
 
 def prepare_round(window, fonts, lineup, info, tokens):
-    selected = 0
-    message = "Select a card to move or merge it."
-    while True:
-        score, steps = resolve(lineup)
-        title = f"Round {info['round']} of {FINAL_ROUND}    /    Preview {score}"
-        subtitle = (f"Target {info['target']}     Bonus thresholds {info['bonus1']} and {info['bonus2']}"
-                    f"     Modifier: {info['modifier']}     Tokens: {tokens}")
-        action = choose(window, fonts, title, subtitle, ["Start round", "Move left", "Move right", "Merge"],
-                        lineup, selected, score_details(steps), message=message)
-        if action == "Start round":
-            return score, steps
-        if isinstance(action, int):
-            selected = action
-            message = "Select a card to move or merge it."
-        elif action == "Merge":
-            card = lineup[selected]
-            message = "Merge needs another matching card of the same tier, below three stars."
-            if card["stars"] < 3:
-                for index in range(len(lineup)):
-                    if index != selected and card == lineup[index]:
-                        first = min(index, selected)
-                        second = max(index, selected)
-                        lineup[first]["stars"] += 1
-                        lineup.pop(second)
-                        selected = first
-                        message = f"Merged {card['name']} to {lineup[first]['stars']} stars."
+    """shows the pre round screen where the player can see their predicted score and lineup
+
+    Args:
+        window: the game window
+        fonts: the fonts used in the game
+        lineup: the current lineup of cards
+        info: dictionary containing round information
+        tokens: number of tokens the player has
+
+    Returns:
+        tuple: predicted score and scoring steps for the round
+    """
+    selected = 0 #initialize the selected card index
+    message = "Select a card to move or merge it." #static message displayed to the player
+    while True: #continuously show the pre-round screen until the player starts the round
+        score, steps = resolve(lineup) #calculate the predicted score and scoring steps for that specific lineup, subject to changes made by the player
+        title = f"Round {info['round']} of {FINAL_ROUND}    /    Preview {score}" #display round number out of number of totaal rounds, plus the predicted score calculated with resolve()
+        subtitle = (f"Target {info['target']}     Bonus thresholds {info['bonus1']} and {info['bonus2']}" 
+                    f"     Modifier: {info['modifier']}     Tokens: {tokens}") #display target score, bonus target thresholds, the modifier, and number of tokens the player has
+        action = choose(window, fonts, title, subtitle, ["Start round", "Move left", "Move right", "Merge"], 
+                        lineup, selected, score_details(steps), message=message) #display the available buttons and handle user interaction
+        if action == "Start round": # if the user pressed start 
+            return score, steps #finalize the score and steps for this round
+        if isinstance(action, int): #checks if action is an int, indicating a card selection
+            selected = action #set the selected card index to the one chosen by the player
+            message = "Select a card to move or merge it." #reset the message to the default prompt
+        elif action == "Merge": #if the user pressed merge
+            card = lineup[selected]#specify the card selected for merging
+            message = "Merge needs another matching card of the same tier, below three stars." #static instructions
+            if card["stars"] < 3: #only allow merging if the card has less than 3 stars
+                for index in range(len(lineup)): #for the number of cards in the lineup
+                    if index != selected and card == lineup[index]: #if the user selected another card of the same tier for merging
+                        first = min(index, selected) #the first card to merge (lower index)
+                        second = max(index, selected) #the second card to merge (higher index)
+                        lineup[first]["stars"] += 1 #upgrade the first card's stars
+                        lineup.pop(second) #remove the second card 
+                        selected = first #update the selected card index to the first card after merging
+                        message = f"Merged {card['name']} to {lineup[first]['stars']} stars." #update the message to reflect the merge result
                         break
-        else:
-            target = selected - 1
-            if action == "Move right":
-                target = selected + 1
-            if 0 <= target < len(lineup):
-                card = lineup.pop(selected)
-                lineup.insert(target, card)
-                selected = target
-                message = "Lineup updated."
-            else:
+        else: #any other action, specifically moving cards left or right
+            target = selected - 1 #default target for moving left
+            if action == "Move right": #if user wants to move right
+                target = selected + 1 #update the target for moving right
+            if 0 <= target < len(lineup): #if the target index is within the valid range of the lineup
+                card = lineup.pop(selected) #remove the card from current position
+                lineup.insert(target, card) #insert the card at the target position
+                selected = target #update the selected card index to the new position
+                message = "Lineup updated." #update the message to reflect the lineup change
+            else: #if the target index is out of range, tell the user
                 message = "This card is already at the end in that direction."
 
 
 def draft_card(window, fonts, lineup):
-    offers = random.sample(CATALOGUE, 2)
-    choice = choose(window, fonts, "Draft a card", "Click one card to add it to your lineup.", [], offers)
-    lineup.append(offers[choice].copy())
-    return offers[choice]["name"]
+    """lets the player draft a card from 2 random choices
+
+    Args:
+        window: the game window
+        fonts: the fonts used in the game
+        lineup: the current lineup of cards
+
+    Returns:
+        str: the name of the drafted card
+    """
+    offers = random.sample(CATALOGUE, 2) #pick 2 random cards from the catalogue from the cards module
+    choice = choose(window, fonts, "Draft a card", "Click one card to add it to your lineup.", [], offers) #display a window for the player to choose a card
+    lineup.append(offers[choice].copy()) #add the chosen card to the player's lineup
+    return offers[choice]["name"] #return the name of the drafted card
 
 
 def visit_shop(window, fonts, lineup, tokens, drafted):
-    stock = random.sample(CATALOGUE, 3)
-    refresh_cost = 1
-    sales = 0
-    selling = False
-    message = f"Added {drafted} to your lineup."
-    while True:
-        cards = stock
-        switch = "Sell cards"
-        subtitle = f"{tokens} Tokens     Click a card to buy it for {BUY_PRICE} Tokens."
-        if selling:
-            cards = lineup
-            switch = "Buy cards"
-            subtitle = f"{tokens} Tokens     Click an owned card to sell it for 1 Token per star."
-        refresh = f"Refresh stock ({refresh_cost})"
+    """lets the player go to the shop to buy more cards with their tokens, or sell owned cards
+
+    Args:
+        window: the game window
+        fonts: the fonts used in the game
+        lineup: the current lineup of cards
+        tokens: number of tokens the player has
+        drafted: name of the card just drafted
+
+    Returns:
+        tuple: updated tokens and total sales
+    """
+    stock = random.sample(CATALOGUE, 3) #pick 3 random cards from the catalogue for the shop stock
+    refresh_cost = 1 #initial cost to refresh the shop stock
+    sales = 0 #sale counter to track total sales
+    selling = False #flag to indicate if the player is in selling mode
+    message = f"Added {drafted} to your lineup." #initial message to display in the shop window
+    while True: #while in the shop window
+        cards = stock #displayed cards in the shop window
+        switch = "Sell cards" #button to switch to selling mode
+        subtitle = f"{tokens} Tokens     Click a card to buy it for {BUY_PRICE} Tokens." #tell the player how many tokens they have and the cost to buy a card
+        if selling: #if the player is in selling mode, display their lineup instead of the shop stock
+            cards = lineup #the displayed cards are the player's owned cards
+            switch = "Buy cards" #button to switch back to buying mode
+            subtitle = f"{tokens} Tokens     Click an owned card to sell it for 1 Token per star." #tell the player how many tokens they have and the selling rate
+        refresh = f"Refresh stock ({refresh_cost})" #button to refresh the shop stock
         action = choose(window, fonts, "Token shop", subtitle, ["Next round", switch, refresh],
-                        cards, message=message)
-        if action == "Next round":
-            return tokens, sales
-        if action == switch:
-            selling = not selling
-        elif action == refresh:
-            if tokens >= refresh_cost:
-                tokens -= refresh_cost
-                refresh_cost += 1
-                stock = random.sample(CATALOGUE, 3)
-                selling = False
-                message = "Stock refreshed."
+                        cards, message=message) #display the shop window and get the player's action
+        if action == "Next round": #if the user chose next round
+            return tokens, sales #return the updated tokens and total sales
+        if action == switch: #if the user chose to switch between buying and selling mode1
+            selling = not selling #reverse the boolean flag to switch modes
+        elif action == refresh: #if the user spent tokens to refresh the shop stock
+            if tokens >= refresh_cost: #if the user can afford to refresh the shop stock
+                tokens -= refresh_cost #subtract the cost from the user's tokens
+                refresh_cost += 1 #increment the cost for the next refresh
+                stock = random.sample(CATALOGUE, 3) #refresh the shop stock
+                selling = False #switch back to buying mode after refreshing
+                message = "Stock refreshed." #inform the user that the stock refreshed
             else:
-                message = "Too few Tokens to refresh."
-        elif selling:
-            if len(lineup) == 1:
-                message = "Keep one card for the next round."
-            else:
-                card = lineup.pop(action)
-                tokens += card["stars"]
-                sales += card["stars"]
-                message = f"Sold {card['name']} for {card['stars']} Token(s)."
-        elif tokens >= BUY_PRICE:
-            card = stock.pop(action)
-            lineup.append(card.copy())
-            tokens -= BUY_PRICE
-            message = f"Bought {card['name']}."
-        else:
-            message = "Too few Tokens to buy this card."
+                message = "Too few Tokens to refresh." #else if the user can't afford it then display this message
+        elif selling: #if in selling mode, handle selling of owned cards
+            if len(lineup) == 1: #if the user has one card
+                message = "Keep one card for the next round." #don't let the user sell it
+            else: #if the user has multiple cards
+                card = lineup.pop(action) #remove the selected card from the user's lineup for selling
+                tokens += card["stars"] #add the card's star value to the user's tokens
+                sales += card["stars"] #increment the total sales by the card's star value
+                message = f"Sold {card['name']} for {card['stars']} Token(s)." #inform the user of the sale
+        elif tokens >= BUY_PRICE: #if tokens exceed the standard buy price for a card
+            card = stock.pop(action) #remove the selected card from the shop stock
+            lineup.append(card.copy()) #add a copy of the card to the user's lineup
+            tokens -= BUY_PRICE #subtract the buy price from the user's tokens
+            message = f"Bought {card['name']}." #inform the user of the purchase
+        else: #if the user can't afford the card
+            message = "Too few Tokens to buy this card." #display a message indicating insufficient tokens
 
 
 def play_run(window, fonts):
-    lineup = []
-    for card in STARTER_CARDS:
-        lineup.append(card.copy())
-    tokens = 0
-    earned = 0
-    peak = 0
-    cleared = 0
-    links = []
-    for number in range(1, FINAL_ROUND + 1):
-        info = get_round_info(number)
-        score, steps = prepare_round(window, fonts, lineup, info, tokens)
-        peak = max(peak, score)
-        for name, points, link in steps:
-            if link and link not in links:
-                links.append(link)
-        passed = is_cleared(score, info["target"])
-        bonus = 0
-        title = "Target missed"
-        button = "Run summary"
-        if passed:
-            cleared += 1
-            bonus = get_bonus_tokens(score, info["target"])
-            earned += bonus
-            tokens += bonus
-            title = "Round cleared"
-            if number < FINAL_ROUND:
+    """play a run of the game, handling rounds, drafting, and shop visits
+    Args:
+        window: the game window object
+        fonts: the fonts used in the game
+    Returns:
+        None
+    """
+    lineup = [] #starter lineup, empty at first
+    for card in STARTER_CARDS: #for the number of cards in starter deck
+        lineup.append(card.copy()) #add a copy of each starter card to the lineup
+    tokens = 0 #start with zero tokens
+    earned = 0 #total tokens earned during the run, initially zero
+    peak = 0 #highest score achieved during the run, initially zero
+    cleared = 0 #number of rounds cleared, initially zero
+    links = [] #list of unique links triggered during the run
+    for number in range(1, FINAL_ROUND + 1): #for the number of rounds in the run
+        info = get_round_info(number) #determine the final target, both bonus thresholds, and the modifier name for the round
+        score, steps = prepare_round(window, fonts, lineup, info, tokens) #play the round and get the score and steps taken
+        peak = max(peak, score) #update the peak score if the current score is higher
+        for name, points, link in steps: #for each argument in the steps of the round
+            if link and link not in links: # if link exists and it's not already in the list of triggered links
+                links.append(link) #add it to the list of triggered links
+        passed = is_cleared(score, info["target"]) #determine if the round was cleared based on the user's score and the target
+        bonus = 0 #initialize the bonus tokens for the round to zero
+        title = "Target missed" #default title if the round is not cleared
+        button = "Run summary" #default button if the round is not cleared (game over)
+        if passed: #if the round was cleared
+            cleared += 1 #increment number of rounds cleared
+            bonus = get_bonus_tokens(score, info["target"]) #calculate bonus tokens for the round
+            earned += bonus #add bonus tokens to total earned
+            tokens += bonus #add bonus tokens to current balance
+            title = "Round cleared" #change title to indicate the round was cleared
+            if number < FINAL_ROUND: #allow the player to draft a card if the round is cleared and it's not the final round
                 button = "Draft a card"
-        subtitle = f"Score {score}    Target {info['target']}    Bonus Tokens +{bonus}    Balance {tokens}"
-        # The breakdown can be paged through before continuing.
+        subtitle = f"Score {score}    Target {info['target']}    Bonus Tokens +{bonus}    Balance {tokens}" #display the round's score, target, bonus tokens earned, and current token balance
         choose(window, fonts, title, subtitle, [button], lineup,
-               details=score_details(steps), clickable_cards=False)
-        if not passed or number == FINAL_ROUND:
+               details=score_details(steps), clickable_cards=False) #show the score breakdown for the round without allowing card interactions
+        if not passed or number == FINAL_ROUND: #if the round was not cleared or it's the final round, end the run
             break
-        drafted = draft_card(window, fonts, lineup)
-        if number % 3 == 0:
-            tokens, sales = visit_shop(window, fonts, lineup, tokens, drafted)
-            earned += sales
+        drafted = draft_card(window, fonts, lineup) #let the player draft a card for the next round
+        if number % 3 == 0: #if the round number is a multiple of 3, visit the shop
+            tokens, sales = visit_shop(window, fonts, lineup, tokens, drafted) #visit the shop and update tokens and sales
+            earned += sales #add sales to total earned tokens
 
-    title = "All rounds cleared!" if cleared == FINAL_ROUND else "Run over"
+    title = "All rounds cleared!" if cleared == FINAL_ROUND else "Run over" #end of the run (victory if all rounds cleared), display final summary
     stats = f"Rounds cleared {cleared}/{FINAL_ROUND}     Peak score {peak}     Tokens earned {earned}"
     return choose(window, fonts, title, stats, ["New run", "Main menu"],
-                  lines=["Synergies triggered"] + (links or ["None"]))
+                  lines=["Synergies triggered"] + (links or ["None"])) #display stats of the run and let the player choose to start a new run or return to the main menu
 
 
 def main():
