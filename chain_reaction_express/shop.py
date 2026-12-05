@@ -1,5 +1,4 @@
 #handle the three-card Token shop, purchases, sales, and escalating refresh prices
-#subhu
 
 # Handle the three-card Token shop, purchases, sales and refresh prices
 # Subhadra Ghimire (SG)
