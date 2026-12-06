@@ -26,25 +26,50 @@ def make_card(name, tag, base, follows="", bonus=0):
 
 
 STARTER_CARDS = [
+    #starter cards the player starts with
     make_card("Exotherm", "Spark", 3),
     make_card("Catalyst", "Link", 1, follows="Spark", bonus=3),
 ]
 
+#the whole catalogue of cards is the starter cards plus additional cards
 CATALOGUE = STARTER_CARDS + [
     make_card("Polymer Chain", "Link", 2, follows="Link", bonus=2),
     make_card("Equilibrium", "Spark", 2, follows="Link", bonus=2),
 ]
 
-
 def base_points(card):
+    """calculate the base points of a card based on its stars
+
+    Args:
+        card: the card dictionary
+
+    Returns:
+        int: the base points of the card
+    """
     return card["base"] * card["stars"]
 
 
 def bonus_points(card):
+    """calculate the bonus points of a card based on its stars
+
+    Args:
+        card: the card dictionary
+
+    Returns:
+        int: the bonus points of the card
+    """
     return card["bonus"] * card["stars"]
 
 
 def describe_card(card):
+    """generate a textual description of a card
+
+    Args:
+        card: the card dictionary
+
+    Returns:
+        str: the description of the card
+    """
     description = f"{card['name']} ({card['stars']}*, {card['tag']})"
     description += f" | +{base_points(card)} score"
     if card["follows"] != "":

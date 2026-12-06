@@ -5,6 +5,7 @@ import pygame
 
 from .cards import base_points, bonus_points
 
+#colors
 BACKGROUND = "#101E23"
 PANEL = "#20343B"
 PAPER = "#F3EEDC"
@@ -15,6 +16,17 @@ MUTED = "#ACC0BE"
 
 
 def label(surface, font, words, color, x, y):
+    """
+    Args:
+        surface:
+        font:
+        words:
+        color:
+        x:
+        y:
+    Returns:
+        None
+    """
     surface.blit(font.render(str(words), True, color), (x, y))
 
 
