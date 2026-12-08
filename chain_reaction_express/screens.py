@@ -3,7 +3,7 @@
 
 import pygame
 
-from .cards import base_points, bonus_points
+from .cards import base_points
 
 #colors
 BACKGROUND = "#101E23"
@@ -13,6 +13,14 @@ INK = "#182D32"
 MINT = "#91E6C2"
 GOLD = "#FFBB76"
 MUTED = "#ACC0BE"
+
+#short effect text shown on each card, matching the rules in scoring.py
+EFFECTS = {
+    "Catalyst": "x2/x3/x4 to the next card",
+    "Polymer Chain": "Grows per Chain to its left",
+    "Inert Element": "x2 if left card's tag differs",
+    "Equilibrium": "x2 if both sides' tags match",
+}
 
 
 def label(surface, font, words, color, x, y):
@@ -52,9 +60,8 @@ def draw_card(window, fonts, rect, card, slot, selected, detail):
     label(window, small, "*" * card["stars"], INK, rect.right - 48, y)
     label(window, heading, card["name"], INK, x, y + 24)
     label(window, body, f"+{base_points(card)} score", INK, x, y + 60)
-    if card["follows"]:
-        rule = f"+{bonus_points(card)} after {card['follows']}"
-        label(window, small, rule, INK, x, y + 88)
+    if card["name"] in EFFECTS:
+        label(window, small, EFFECTS[card["name"]], INK, x, y + 88)
     if detail:
         label(window, small, detail, INK, x, y + 114)
     if selected:

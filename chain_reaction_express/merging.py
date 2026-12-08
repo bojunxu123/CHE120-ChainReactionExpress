@@ -93,7 +93,7 @@ def merge_all(cards):
     new_card = merged_card(cards[i], cards[j]) #make the new card with one more star
     cards.pop(j) #remove the second card first, so the position of the first card does not change
     cards.pop(i) #remove the first card
-    cards.append(new_card) #add the new card to the end of the list
+    cards.insert(i, new_card) #put the new card where the first card was
     print("Merged two", new_card[NAME], "cards into a", new_card[TIER], "star card!") #tell the player what merged
     match = find_cards_that_match(cards) #look again, because the new card might match another card
 
