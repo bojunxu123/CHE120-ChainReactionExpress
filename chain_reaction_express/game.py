@@ -19,11 +19,15 @@ BUY_PRICE = 2 #cost of buying a card from the shop
 def resolve(lineup):
     """Resolve the score for a given lineup of cards.
 
-    Args:
-        lineup (list): list of card information regarding the player's current lineup
+    Parameters
+    ----------
+    lineup : list[dict]
+        Card information for the player's current lineup.
 
-    Returns:
-        tuple: the total calculated score and a list of scoring steps for each card
+    Returns
+    -------
+    tuple[int, list[tuple[str, int, str]]]
+        The total score and a list of scoring steps for each card.
     """
     score = 0 #score starts at 0 and accumulates as each card is evaluated
     steps = [] #list to keep track of scoring steps for each card
@@ -41,13 +45,17 @@ def resolve(lineup):
 
 
 def score_details(steps):
-    """takes in the scoring steps and returns a breakdown of the score for each card
+    """Create a readable score breakdown for each card.
 
-    Args:
-        steps (list): list of tuples containing card name, points, and synergy link
+    Parameters
+    ----------
+    steps : list[tuple[str, int, str]]
+        Scoring steps containing each card's name, points, and synergy link.
 
-    Returns:
-        list: list of strings describing the score breakdown for each card
+    Returns
+    -------
+    list[str]
+        Text descriptions of the score breakdown for each card.
     """
     details = [] #initialize the list to store detailed score breakdown for each card
     for name, points, link in steps: #for each entry in the scoring steps, create a detailed breakdown
@@ -59,17 +67,25 @@ def score_details(steps):
 
 
 def prepare_round(window, fonts, lineup, info, tokens):
-    """shows the pre round screen where the player can see their predicted score and lineup
+    """Show the pre-round screen with the predicted score and lineup.
 
-    Args:
-        window: the game window
-        fonts: the fonts used in the game
-        lineup: the current lineup of cards
-        info: dictionary containing round information
-        tokens: number of tokens the player has
+    Parameters
+    ----------
+    window : pygame.Surface
+        Game window.
+    fonts : tuple
+        Fonts used in the game.
+    lineup : list[dict]
+        Current lineup of cards.
+    info : dict
+        Information about the current round.
+    tokens : int
+        Number of Tokens the player has.
 
-    Returns:
-        tuple: predicted score and scoring steps for the round
+    Returns
+    -------
+    tuple[int, list[tuple[str, int, str]]]
+        The predicted score and scoring steps for the round.
     """
     selected = 0 #initialize the selected card index
     message = "Select a card to move or merge it." #static message displayed to the player
@@ -112,15 +128,21 @@ def prepare_round(window, fonts, lineup, info, tokens):
 
 
 def draft_card(window, fonts, lineup):
-    """lets the player draft a card from 2 random choices
+    """Let the player draft one of two randomly selected cards.
 
-    Args:
-        window: the game window
-        fonts: the fonts used in the game
-        lineup: the current lineup of cards
+    Parameters
+    ----------
+    window : pygame.Surface
+        Game window.
+    fonts : tuple
+        Fonts used in the game.
+    lineup : list[dict]
+        Current lineup of cards. The chosen card is appended to this list.
 
-    Returns:
-        str: the name of the drafted card
+    Returns
+    -------
+    str
+        Name of the drafted card.
     """
     offers = random.sample(CATALOGUE, 2) #pick 2 random cards from the catalogue from the cards module
     choice = choose(window, fonts, "Draft a card", "Click one card to add it to your lineup.", [], offers) #display a window for the player to choose a card
@@ -129,17 +151,25 @@ def draft_card(window, fonts, lineup):
 
 
 def visit_shop(window, fonts, lineup, tokens, drafted):
-    """lets the player go to the shop to buy more cards with their tokens, or sell owned cards
+    """Let the player buy or sell cards in the Token shop.
 
-    Args:
-        window: the game window
-        fonts: the fonts used in the game
-        lineup: the current lineup of cards
-        tokens: number of tokens the player has
-        drafted: name of the card just drafted
+    Parameters
+    ----------
+    window : pygame.Surface
+        Game window.
+    fonts : tuple
+        Fonts used in the game.
+    lineup : list[dict]
+        Current lineup of cards. Cards bought or sold update this list.
+    tokens : int
+        Number of Tokens the player has.
+    drafted : str
+        Name of the card just drafted.
 
-    Returns:
-        tuple: updated tokens and total sales
+    Returns
+    -------
+    tuple[int, int]
+        Updated Token balance and total Tokens earned from sales.
     """
     stock = random.sample(CATALOGUE, 3) #pick 3 random cards from the catalogue for the shop stock
     refresh_cost = 1 #initial cost to refresh the shop stock
@@ -188,12 +218,19 @@ def visit_shop(window, fonts, lineup, tokens, drafted):
 
 
 def play_run(window, fonts):
-    """play a run of the game, handling rounds, drafting, and shop visits
-    Args:
-        window: the game window object
-        fonts: the fonts used in the game
-    Returns:
-        None
+    """Play a run of the game, including rounds, drafting, and shop visits.
+
+    Parameters
+    ----------
+    window : pygame.Surface
+        Game window.
+    fonts : tuple
+        Fonts used in the game.
+
+    Returns
+    -------
+    str
+        The player's selection from the run summary screen.
     """
     lineup = [] #starter lineup, empty at first
     for card in STARTER_CARDS: #for the number of cards in starter deck

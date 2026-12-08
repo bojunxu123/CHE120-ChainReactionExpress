@@ -14,37 +14,56 @@ BONUS_MARGIN_2 = 6
 
 
 def get_target(round_number):
-    """
-    (int) --> int
-
-    Return the base Target Reaction Score (T) for a round,
+    """Return the base Target Reaction Score (T) for a round,
     before any modifier is applied.
 
-        >>> get_target(1)
-        5
-        >>> get_target(2)
-        7
-        >>> get_target(3)
-        9
+    Parameters
+    ----------
+    round_number : int
+        Round number for which to calculate the target.
+
+    Returns
+    -------
+    int
+        Base Target Reaction Score before modifiers.
+
+    Examples
+    --------
+    >>> get_target(1)
+    5
+    >>> get_target(2)
+    7
+    >>> get_target(3)
+    9
     """
     # Start from the base and add one step for every round played
     return BASE_TARGET + TARGET_STEP * round_number
 
 
 def get_modifier(round_number):
-    """
-    (int) --> dict
+    """Return the modifier applied to a round.
 
-    Return the modifier for a round as a dictionary with a
-    "name" and a "target_change" (how much it changes the target).
+    The returned dictionary contains a ``name`` and a ``target_change``.
     Even rounds get High Pressure; odd rounds have no modifier.
 
-        >>> get_modifier(1)["name"]
-        'None'
-        >>> get_modifier(2)["name"]
-        'High Pressure'
-        >>> get_modifier(2)["target_change"]
-        2
+    Parameters
+    ----------
+    round_number : int
+        Round number for which to get the modifier.
+
+    Returns
+    -------
+    dict
+        Modifier name and change to the target.
+
+    Examples
+    --------
+    >>> get_modifier(1)["name"]
+    'None'
+    >>> get_modifier(2)["name"]
+    'High Pressure'
+    >>> get_modifier(2)["target_change"]
+    2
     """
     # Check whether the round number is even (remainder 0 when divided by 2)
     if round_number % 2 == 0:
@@ -55,21 +74,31 @@ def get_modifier(round_number):
 
 
 def get_round_info(round_number):
-    """
-    (int) --> dict
+    """Return the information shown to the player before a round starts.
 
-    Return everything the player should see before a round starts:
-    the final target, both bonus thresholds, and the modifier name.
+    This includes the final target, both bonus thresholds, and the modifier.
 
-        >>> info = get_round_info(2)
-        >>> info["target"]
-        9
-        >>> info["bonus1"]
-        12
-        >>> info["bonus2"]
-        15
-        >>> info["modifier"]
-        'High Pressure'
+    Parameters
+    ----------
+    round_number : int
+        Round number for which to get information.
+
+    Returns
+    -------
+    dict
+        Round number, target, bonus thresholds, and modifier name.
+
+    Examples
+    --------
+    >>> info = get_round_info(2)
+    >>> info["target"]
+    9
+    >>> info["bonus1"]
+    12
+    >>> info["bonus2"]
+    15
+    >>> info["modifier"]
+    'High Pressure'
     """
     # Get the modifier for this round
     modifier = get_modifier(round_number)
@@ -86,39 +115,62 @@ def get_round_info(round_number):
 
 
 def is_cleared(score, target):
-    """
-    (int, int) --> bool
+    """Determine whether a round is cleared.
 
-    Return True if the round is cleared (S >= T), otherwise False.
+    A round is cleared when the score meets or exceeds the target (S >= T).
 
-        >>> is_cleared(5, 5)
-        True
-        >>> is_cleared(4, 5)
-        False
-        >>> is_cleared(9, 5)
-        True
+    Parameters
+    ----------
+    score : int
+        Score achieved in the round.
+    target : int
+        Target Reaction Score for the round.
+
+    Returns
+    -------
+    bool
+        ``True`` if the round is cleared; otherwise, ``False``.
+
+    Examples
+    --------
+    >>> is_cleared(5, 5)
+    True
+    >>> is_cleared(4, 5)
+    False
+    >>> is_cleared(9, 5)
+    True
     """
     # If the score meets or beats the target set for the round
     return score >= target
 
 
 def get_bonus_tokens(score, target):
-    """
-    (int, int) --> int
+    """Calculate the number of bonus Tokens earned from a round's score.
 
-    Return how many bonus Tokens (0, 1, or 2) the score earns.
-    There is no base reward for clearing, since the doc leaves it undecided.
+    Parameters
+    ----------
+    score : int
+        Score achieved in the round.
+    target : int
+        Target Reaction Score for the round.
 
-        >>> get_bonus_tokens(5, 5)
-        0
-        >>> get_bonus_tokens(7, 5)
-        0
-        >>> get_bonus_tokens(8, 5)
-        1
-        >>> get_bonus_tokens(10, 5)
-        1
-        >>> get_bonus_tokens(11, 5)
-        2
+    Returns
+    -------
+    int
+        Number of bonus Tokens earned (0, 1, or 2).
+
+    Examples
+    --------
+    >>> get_bonus_tokens(5, 5)
+    0
+    >>> get_bonus_tokens(7, 5)
+    0
+    >>> get_bonus_tokens(8, 5)
+    1
+    >>> get_bonus_tokens(10, 5)
+    1
+    >>> get_bonus_tokens(11, 5)
+    2
     """
     # Start with no bonus Tokens
     tokens = 0

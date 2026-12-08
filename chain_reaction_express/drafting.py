@@ -11,16 +11,25 @@ import random
 
 #card_pool must exist before this code runs
 def get_random_cards(count):
-    """
-    (int) --> list
+    """Select distinct random cards from the card pool.
 
-    Return a list of `count` different random cards from the pool.
+    Parameters
+    ----------
+    count : int
+        Number of cards to select.
 
-        >>> len(get_random_cards(2))
-        2
-        >>> cards = get_random_cards(2)
-        >>> cards[0]["name"] != cards[1]["name"]
-        True
+    Returns
+    -------
+    list[dict]
+        Independent copies of the selected cards.
+
+    Examples
+    --------
+    >>> len(get_random_cards(2))
+    2
+    >>> cards = get_random_cards(2)
+    >>> cards[0]["name"] != cards[1]["name"]
+    True
     """
     # Pick `count` different cards at random from the pool
     chosen = random.sample(card_pool, count)
@@ -33,12 +42,23 @@ def get_random_cards(count):
 #lineup is the preexisting cards the user has so they must be defined to run
 
 def offer_draft(lineup, round_number):
-    """
-    (list, int) --> None
+    """Offer two cards and append the player's choice to the lineup.
 
-    Offer the player two cards and add their choice to the lineup.
-    The chosen card is appended to the lineup list directly.
-    (No examples here because this function uses input().)
+    Parameters
+    ----------
+    lineup : list[dict]
+        Player's lineup, which is updated with the chosen card.
+    round_number : int
+        Current round number, used to determine the offer.
+
+    Returns
+    -------
+    None
+        The lineup is modified in place.
+
+    Notes
+    -----
+    This function prompts for input using ``input()``.
     """
     # Get the two cards offered this round
     offer = get_offer(round_number)

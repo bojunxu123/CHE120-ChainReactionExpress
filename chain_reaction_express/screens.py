@@ -16,16 +16,27 @@ MUTED = "#ACC0BE"
 
 
 def label(surface, font, words, color, x, y):
-    """
-    Args:
-        surface:
-        font:
-        words:
-        color:
-        x:
-        y:
-    Returns:
-        None
+    """Draw text on a surface.
+
+    Parameters
+    ----------
+    surface : pygame.Surface
+        Surface on which to draw the text.
+    font : pygame.font.Font
+        Font used to render the text.
+    words : object
+        Text or value to render.
+    color : str or tuple
+        Text color.
+    x : int
+        Horizontal position of the text.
+    y : int
+        Vertical position of the text.
+
+    Returns
+    -------
+    None
+        This function draws on ``surface`` in place.
     """
     surface.blit(font.render(str(words), True, color), (x, y))
 
@@ -52,7 +63,38 @@ def draw_card(window, fonts, rect, card, slot, selected, detail):
 
 def choose(window, fonts, title, subtitle, buttons, cards=(), selected=-1,
            details=(), lines=(), message="", clickable_cards=True):
-    """Show a screen until a button or card is clicked. Return its name or index."""
+    """Show a screen until the player clicks a button or card.
+
+    Parameters
+    ----------
+    window : pygame.Surface
+        Game window.
+    fonts : tuple
+        Fonts used to render the screen.
+    title : str
+        Screen title.
+    subtitle : str
+        Supporting text displayed below the title.
+    buttons : list[str]
+        Button labels to display.
+    cards : sequence, optional
+        Cards to display.
+    selected : int, optional
+        Index of the initially selected card.
+    details : sequence, optional
+        Optional text details corresponding to the cards.
+    lines : sequence[str], optional
+        Additional lines of text to display.
+    message : str, optional
+        Message displayed near the bottom of the screen.
+    clickable_cards : bool, optional
+        Whether displayed cards can be clicked.
+
+    Returns
+    -------
+    str or int
+        Button label or selected card index.
+    """
     small, body, heading = fonts
     page = max(0, selected) // 6
     while True:

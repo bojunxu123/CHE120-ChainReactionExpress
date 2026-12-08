@@ -5,15 +5,23 @@
 def make_card(name, tag, base, follows="", bonus=0):
     """Create a one-star card. 'follows' is the tag that triggers its bonus.
 
-    Args:
-        name: the name of the card
-        tag: the tag of the card
-        base: the base points of the card
-        follows: the tag that triggers the bonus
-        bonus: the bonus points of the card
+    Parameters
+    ----------
+    name : str
+        Name of the card.
+    tag : str
+        Tag assigned to the card.
+    base : int
+        Base points scored by the card.
+    follows : str, optional
+        Tag that triggers the card's bonus.
+    bonus : int, optional
+        Bonus points scored when the card's condition is met.
 
-    Returns:
-        dict: a dictionary representing the card
+    Returns
+    -------
+    dict
+        A dictionary representing the card.
     """
     return {
         "name": name,
@@ -38,37 +46,49 @@ CATALOGUE = STARTER_CARDS + [
 ]
 
 def base_points(card):
-    """calculate the base points of a card based on its stars
+    """Calculate a card's base points based on its star level.
 
-    Args:
-        card: the card dictionary
+    Parameters
+    ----------
+    card : dict
+        Card whose base points are calculated.
 
-    Returns:
-        int: the base points of the card
+    Returns
+    -------
+    int
+        Base points of the card.
     """
     return card["base"] * card["stars"]
 
 
 def bonus_points(card):
-    """calculate the bonus points of a card based on its stars
+    """Calculate a card's bonus points based on its star level.
 
-    Args:
-        card: the card dictionary
+    Parameters
+    ----------
+    card : dict
+        Card whose bonus points are calculated.
 
-    Returns:
-        int: the bonus points of the card
+    Returns
+    -------
+    int
+        Bonus points of the card.
     """
     return card["bonus"] * card["stars"]
 
 
 def describe_card(card):
-    """generate a textual description of a card
+    """Generate a textual description of a card.
 
-    Args:
-        card: the card dictionary
+    Parameters
+    ----------
+    card : dict
+        Card to describe.
 
-    Returns:
-        str: the description of the card
+    Returns
+    -------
+    str
+        Description of the card.
     """
     description = f"{card['name']} ({card['stars']}*, {card['tag']})"
     description += f" | +{base_points(card)} score"
