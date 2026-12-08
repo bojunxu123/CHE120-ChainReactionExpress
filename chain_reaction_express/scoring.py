@@ -39,7 +39,7 @@ def resolve_lineup(lineup):
     points = card[BASE_SCORE] * card[TIER] #multiplies the current card's base score by its tier (first, second, or third star) to obtain the number of points the card has
     #remember that a card's base score hasn't been multiplied by its tier yet, multiplying the two together gives the card's total points
     link = "" #records a synergy (e.g. "Catalyst -> Exotherm") if this card gets a bonus, otherwise it stays empty
-    if i > 0 and lineup[i - 1][CARD_TYPE] == card["follows"]:
+    if i > 0 and card["follows"] and lineup[i - 1][CARD_TYPE] == card["follows"]:
       points += bonus_points(card)
       link = lineup[i - 1][NAME] + " -> " + card[NAME]
 
