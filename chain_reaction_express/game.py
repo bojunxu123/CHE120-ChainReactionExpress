@@ -11,6 +11,8 @@ from .screens import choose
 from .shop import visit_shop
 from .run_state import create_run, update_score, clear_round
 from .run_state import update_shop, next_round, get_summary
+from .scoring import resolve_lineup
+from .merging import merge_all
 
 FINAL_ROUND = 6 #max number of rounds in the game
 BUY_PRICE = 2 #cost of buying a card from the shop
@@ -19,15 +21,11 @@ BUY_PRICE = 2 #cost of buying a card from the shop
 def resolve(lineup):
     """Resolve the score for a given lineup of cards.
 
-    Parameters
-    ----------
-    lineup : list[dict]
-        Card information for the player's current lineup.
+    Args:
+        lineup (list): list of card information regarding the player's current lineup
 
-    Returns
-    -------
-    tuple[int, list[tuple[str, int, str]]]
-        The total score and a list of scoring steps for each card.
+    Returns:
+        tuple: the total calculated score and a list of scoring steps for each card
     """
     score = 0 #score starts at 0 and accumulates as each card is evaluated
     steps = [] #list to keep track of scoring steps for each card
@@ -90,8 +88,8 @@ def prepare_round(window, fonts, lineup, info, tokens):
     selected = 0 #initialize the selected card index
     message = "Select a card to move or merge it." #static message displayed to the player
     while True: #continuously show the pre-round screen until the player starts the round
-        score, steps = resolve(lineup) #calculate the predicted score and scoring steps for that specific lineup, subject to changes made by the player
-        title = f"Round {info['round']} of {FINAL_ROUND}    /    Preview {score}" #display round number out of number of totaal rounds, plus the predicted score calculated with resolve()
+        score, steps = resolve_lineup(lineup) #calculate the predicted score and scoring steps for that specific lineup, subject to changes made by the player
+        title = f"Round {info['round']} of {FINAL_ROUND}    /    Preview {score}" #display round number out of number of totaal rounds, plus the predicted score calculated with resolve_lineup()
         subtitle = (f"Target {info['target']}     Bonus thresholds {info['bonus1']} and {info['bonus2']}" 
                     f"     Modifier: {info['modifier']}     Tokens: {tokens}") #display target score, bonus target thresholds, the modifier, and number of tokens the player has
         action = choose(window, fonts, title, subtitle, ["Start round", "Move left", "Move right", "Merge"], 
@@ -102,18 +100,13 @@ def prepare_round(window, fonts, lineup, info, tokens):
             selected = action #set the selected card index to the one chosen by the player
             message = "Select a card to move or merge it." #reset the message to the default prompt
         elif action == "Merge": #if the user pressed merge
-            card = lineup[selected]#specify the card selected for merging
-            message = "Merge needs another matching card of the same tier, below three stars." #static instructions
-            if card["stars"] < 3: #only allow merging if the card has less than 3 stars
-                for index in range(len(lineup)): #for the number of cards in the lineup
-                    if index != selected and card == lineup[index]: #if the user selected another card of the same tier for merging
-                        first = min(index, selected) #the first card to merge (lower index)
-                        second = max(index, selected) #the second card to merge (higher index)
-                        lineup[first]["stars"] += 1 #upgrade the first card's stars
-                        lineup.pop(second) #remove the second card 
-                        selected = first #update the selected card index to the first card after merging
-                        message = f"Merged {card['name']} to {lineup[first]['stars']} stars." #update the message to reflect the merge result
-                        break
+            count_before = len(lineup) #number of cards before merging
+            merge_all(lineup) #merge every matching pair (same name, same tier, below three stars) using merging.py
+            selected = 0 #merging changes card positions, so go back to the first card
+            if len(lineup) < count_before: #if the lineup got smaller, at least one merge happened
+                message = "Merged matching cards."
+            else:
+                message = "Merge needs another matching card of the same tier, below three stars." #static instructions
         else: #any other action, specifically moving cards left or right
             target = selected - 1 #default target for moving left
             if action == "Move right": #if user wants to move right
