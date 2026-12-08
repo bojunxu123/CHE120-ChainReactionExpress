@@ -9,6 +9,25 @@ BASE_SCORE = "base"
 CARD_TYPE = "tag"
 
 def resolve_lineup(lineup):
+  """
+  Work out the score of a lineup, going through the cards from left to right.
+
+  Each card scores its base score times its number of stars. Then its effect is applied:
+  a Catalyst scores 0 and boosts the next card (x2, x3, or x4 based on its stars),
+  a Polymer Chain gets stronger for each Polymer Chain before it,
+  an Inert Element doubles if the card on its left is a different type,
+  and an Equilibrium doubles if the cards on both sides of it are the same type.
+
+  Parameters
+  ----------
+  lineup : list
+      The list of cards, in the order the player arranged them.
+
+  Returns
+  -------
+  tuple
+      The total score, and a list with one (name, points, link) entry for each card.
+  """
   total = 0
   chains_so_far = 0
   steps = [] #one entry per card in the form (name, points, link), which game.py uses for the preview and the round summary
@@ -50,6 +69,20 @@ def resolve_lineup(lineup):
   return total, steps
 
 def breakdown_of_points(lineup, target):
+  """
+  Print each card's points, the total score, the target, and whether the round was cleared.
+
+  Parameters
+  ----------
+  lineup : list
+      The list of cards, in the order the player arranged them.
+  target : int
+      The score needed to clear the round.
+
+  Returns
+  -------
+  None
+  """
   total, steps = resolve_lineup(lineup) 
   for name, points, link in steps:
     print(name, "-", points, "points")
