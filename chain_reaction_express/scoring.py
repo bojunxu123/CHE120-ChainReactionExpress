@@ -3,6 +3,8 @@
 
 #the card format is the same as merging.py: a dictionary made in cards.py, e.g. {"name": "Exotherm", "tag": "Spark", "base": 3, "follows": "", "bonus": 0, "stars": 1}
 #these variables hold the dictionary keys, so card[NAME] means card["name"], card[TIER] means card["stars"], and card[CARD_TYPE] means card["tag"]
+from .cards import bonus_points
+
 NAME = "name"
 TIER = "stars"
 BASE_SCORE = "base"
@@ -12,9 +14,10 @@ def resolve_lineup(lineup):
   """
   Work out the score of a lineup, going through the cards from left to right.
 
-  Each card scores its base score times its number of stars. Then its effect is applied:
-  a Catalyst scores 0 and boosts the next card (x2, x3, or x4 based on its stars),
-  a Polymer Chain gets stronger for each Polymer Chain before it,
+  Each card scores its base score times its number of stars. If the previous
+  card's tag matches its "follows" tag, its bonus is added. A Catalyst also
+  boosts the next card (x2, x3, or x4 based on its stars), a Polymer Chain
+  gets stronger for each Polymer Chain before it,
   an Inert Element doubles if the card on its left is a different type,
   and an Equilibrium doubles if the cards on both sides of it are the same type.
 
@@ -36,8 +39,9 @@ def resolve_lineup(lineup):
     points = card[BASE_SCORE] * card[TIER] #multiplies the current card's base score by its tier (first, second, or third star) to obtain the number of points the card has
     #remember that a card's base score hasn't been multiplied by its tier yet, multiplying the two together gives the card's total points
     link = "" #records a synergy (e.g. "Catalyst -> Exotherm") if this card gets a bonus, otherwise it stays empty
-    if card[NAME] == "Catalyst":
-      points = 0 #a catalyst card doesn't have any points (it only affects the card next to it)
+    if i > 0 and lineup[i - 1][CARD_TYPE] == card["follows"]:
+      points += bonus_points(card)
+      link = lineup[i - 1][NAME] + " -> " + card[NAME]
 
     if card[NAME] == "Polymer Chain": 
       if chains_so_far > 0:
@@ -63,6 +67,8 @@ def resolve_lineup(lineup):
         points = points * 3
       elif lineup[i - 1][TIER] == 3:
         points = points * 4
+
+
       
     total = total + points #adds the number of points the card has to the total number of points 
     steps.append((card[NAME], points, link)) #saves this card's name, points, and synergy so the game can show them
