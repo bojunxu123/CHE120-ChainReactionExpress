@@ -3,6 +3,10 @@
 
 import random
 
+from .cards import CATALOGUE, base_points
+
+card_pool = CATALOGUE #the cards that can be offered, taken from cards.py
+
 
 #card_pool is a list of cards that can be awarded/offered to the players once a round is done
 #card_pool = list, insert list once cards are defined, different cards earn different points
@@ -61,7 +65,7 @@ def offer_draft(lineup, round_number):
     This function prompts for input using ``input()``.
     """
     # Get the two cards offered this round
-    offer = get_offer(round_number)
+    offer = get_random_cards(2)
     # Store the first offered card in its own variable
     card_a = offer[0]
     # Store the second offered card in its own variable
@@ -70,9 +74,9 @@ def offer_draft(lineup, round_number):
     # Tell the player they need to choose
     print("Congrats!!! Round cleared! Choose a card:")
     # Show option 1 with its name and point value
-    print("1 -", card_a["name"], card_a["value"], "points")
+    print("1 -", card_a["name"], base_points(card_a), "points")
     # Show option 2 with its name and point value
-    print("2 -", card_b["name"], card_b["value"], "points")
+    print("2 -", card_b["name"], base_points(card_b), "points")
 
     # Ask the player which card they want and store what they typed
     pick = input("Enter 1 or 2: ")

@@ -36,12 +36,12 @@ def make_card(name, tag, base, follows="", bonus=0):
 STARTER_CARDS = [
     #starter cards the player starts with
     make_card("Exotherm", "Spark", 3),
-    make_card("Catalyst", "Link", 1, follows="Spark", bonus=3),
+    make_card("Catalyst", "Link", 0, follows="Spark", bonus=3),
 ]
 
 #the whole catalogue of cards is the starter cards plus additional cards
 CATALOGUE = STARTER_CARDS + [
-    make_card("Polymer Chain", "Link", 2, follows="Link", bonus=2),
+    make_card("Polymer Chain", "Link", 3, follows="Link", bonus=2),
     make_card("Equilibrium", "Spark", 2, follows="Link", bonus=2),
 ]
 
